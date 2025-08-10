@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Lluvia de Te Amo para Juan Camilo</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+    }
+    canvas {
+      display: block;
+    }
+    /* Ocultar el iframe visualmente pero dejar que suene */
+    #video {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      left: -9999px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="lluvia"></canvas>
+
+  <!-- Video oculto de YouTube -->
+  <iframe id="video"
+    src="https://www.youtube.com/embed/2lB5d_39JBQ?autoplay=1&loop=1&playlist=2lB5d_39JBQ&controls=0&mute=0"
+    frameborder="0"
+    allow="autoplay"
+    allowfullscreen>
+  </iframe>
+
+  <script>
+    const canvas = document.getElementById("lluvia");
+    const ctx = canvas.getContext("2d");
+
+    let columnas, spacing;
+    const frase = "Te amo";
+    const fontSize = 24;
+    const cantidadPorColumna = 6;
+    let gotas = [];
+
+    function ajustarCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      spacing = ctx.measureText(frase).width + 10;
+      columnas = Math.floor(canvas.width / spacing);
+
+      gotas = [];
+      for (let i = 0; i < columnas; i++) {
+        const grupo = [];
+        for (let j = 0; j < cantidadPorColumna; j++) {
+          grupo.push({
+            y: Math.random() * -canvas.height,
+            velocidad: 1 + Math.random() * 1
+          });
+        }
+        gotas.push(grupo);
+      }
+    }
+
+    window.addEventListener("resize", ajustarCanvas);
+    ajustarCanvas();
+
+    function dibujar() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#ff1493";
+      ctx.font = `${fontSize}px Arial`;
+
+      for (let i = 0; i < columnas; i++) {
+        const x = i * spacing;
+        for (let gota of gotas[i]) {
+          ctx.fillText(frase, x, gota.y);
+          gota.y += gota.velocidad;
+
+          if (gota.y > canvas.height) {
+            gota.y = -fontSize * Math.random() * 10;
+            gota.velocidad = 1 + Math.random() * 1;
+          }
+        }
+      }
+    }
+
+    setInterval(dibujar, 40);
+  </script>
+</body>
+</html>
